@@ -1,0 +1,16 @@
+version: 2.0
+tools:
+  go: golang1.21
+stages:
+  - stage: verify
+    steps:
+      - default_checkout:
+      - shell:
+          - go mod tidy -v
+          - git diff-index --quiet HEAD -- go.mod go.sum || (echo "go.mod/go.sum are stale — run go mod tidy" && exit 1)
+          - make test
+          - make lint
+  - stage: package
+    steps:
+      - shell:
+          - make build-all
